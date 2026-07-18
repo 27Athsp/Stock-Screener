@@ -1,0 +1,32 @@
+# ── Phase 1: Data Ingestion ────────────────────────────────────────────────
+yfinance>=0.2.36
+pandas>=2.0.0
+numpy>=1.24.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+feedparser>=6.0.10
+pytz>=2024.1
+pandas-market-calendars>=4.3.1
+nsepython>=2022.12.10
+playwright>=1.43.0           # optional: auto-fallback when MC blocks BS4
+
+# ── Phase 2: Sentiment Engine ──────────────────────────────────────────────
+vaderSentiment>=3.3.2
+transformers>=4.40.0         # FinBERT via HuggingFace
+torch>=2.2.0                 # CPU by default; CUDA wheels installed separately
+
+# ── Phase 3+: Feature Engineering & ML ────────────────────────────────────
+ta>=0.10.2                   # technical indicators (RSI, MA, etc.)
+scikit-learn>=1.4.0
+xgboost>=2.0.3
+
+# ── Phase 6+: Visualization & Output ──────────────────────────────────────
+matplotlib>=3.8.0
+seaborn>=0.13.0
+plotly>=5.20.0
+
+# ── Utilities ──────────────────────────────────────────────────────────────
+tqdm>=4.66.0
+pyarrow>=15.0.0              # parquet read/write support
+fastparquet>=2024.2.0        # alternative parquet backend

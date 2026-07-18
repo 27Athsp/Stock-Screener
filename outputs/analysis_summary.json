@@ -1,0 +1,44 @@
+{
+  "prediction_accuracy": {
+    "mse": 0.00063871,
+    "rmse": 0.025273,
+    "mae": 0.018243,
+    "bias": 0.000824,
+    "pearson_r": 0.105,
+    "ic": 0.1048
+  },
+  "direction_analysis": {
+    "direction_accuracy": 0.5275,
+    "direction_accuracy_pct": 52.75,
+    "quintile_accuracy": {
+      "Q1 (low)": 0.5535,
+      "Q2": 0.4992,
+      "Q3": 0.4967,
+      "Q4": 0.4719,
+      "Q5 (high)": 0.6161
+    },
+    "high_confidence_accuracy": 0.5233
+  },
+  "return_spread": {
+    "top_quintile_avg_return": 0.00567,
+    "bottom_quintile_avg_return": -0.003576,
+    "long_short_spread": 0.009246,
+    "spread_annualised": 2.3299
+  },
+  "selected_accuracy": {
+    "selected_trades": 449,
+    "selected_direction_acc": 0.5167,
+    "selected_win_rate_pct": 51.67,
+    "avg_win_return": 0.020324,
+    "avg_loss_return": -0.017608,
+    "profit_factor": 1.1543,
+    "expectancy": 0.00287
+  },
+  "data_summary": {
+    "total_rows": 3033,
+    "date_start": "2026-01-13",
+    "date_end": "2026-04-16",
+    "unique_tickers": 200,
+    "unique_dates": 62
+  }
+}

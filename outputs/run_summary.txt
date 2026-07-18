@@ -1,0 +1,70 @@
+=================================================================
+  NEWS ALPHA AGENT — RUN SUMMARY
+=================================================================
+  Run date       : 2026-04-20 16:57:43
+  Period         : 2026-01-13  →  2026-04-16
+
+  ── PORTFOLIO PERFORMANCE ─────────────────────────────────
+  Starting capital       : Rs    100,000
+  Final value            : Rs    108,892
+  Net profit / loss      : Rs     +8,892
+  Total return           :    +8.89%
+  Annualised return      :   +41.37%
+
+  Sharpe ratio           :   1.1833
+  Max drawdown           :    -9.19%
+  Calmar ratio           :   4.5020
+  Volatility (ann.)      :    27.32%
+  Win rate               :     60.3%
+
+  Best day  (07 Apr 2026)  :   +4.826%
+  Worst day (29 Jan 2026)  :   -4.131%
+
+  ── BENCHMARK (EQUAL-WEIGHT ALL STOCKS) ───────────────────
+  Benchmark value        : Rs     98,189
+  Benchmark total return :    -1.81%
+  Benchmark Sharpe       :  -0.4574
+  Excess return (alpha)  :   +10.70%
+  Alpha (Rs)             : Rs    +10,703
+
+  ── TRADING ACTIVITY ──────────────────────────────────────
+  Total trading days     :       62
+  Active days            :       58
+  Cash days              :        4
+  Avg stocks/day         :      7.2
+  Total trades           :      449
+  Trade winners          :      231
+  Trade losers           :      218
+  Profit factor          :    1.154
+  Expectancy/trade       :  +0.2870%
+
+  ── MODEL PERFORMANCE ─────────────────────────────────────
+  RMSE                   : 0.025273
+  MAE                    : 0.018243
+  Pearson r              : 0.1050
+  Information Coeff (IC) : 0.1048
+  Prediction bias        : +0.000824
+
+  ── DIRECTION ACCURACY ────────────────────────────────────
+  Overall direction acc  : 52.75%
+  High-conf (>0.52) acc  : 52.33%
+
+  ── IC / LONG-SHORT SPREAD ────────────────────────────────
+  Top quintile avg ret   : +0.5670%
+  Bot quintile avg ret   : -0.3576%
+  Long-short spread      : +0.9246%
+  Annualised spread      : +232.99%
+
+  ── OUTPUT FILES ──────────────────────────────────────────
+  outputs/trades.csv
+  outputs/predictions.csv
+  outputs/daily_returns.csv
+  outputs/performance_metrics.json
+  outputs/equity_curve.png
+  outputs/rolling_sharpe.png
+  outputs/prediction_scatter.png
+  outputs/feature_importance.png
+  outputs/return_distribution.png
+  outputs/drawdown.png
+  outputs/monthly_heatmap.png
+=================================================================

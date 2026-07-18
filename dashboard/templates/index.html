@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>News Alpha Agent — Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+/* ── Variables ──────────────────────────────────────────────────────── */
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b22;
+  --surface2: #21262d;
+  --border:   #30363d;
+  --text:     #c9d1d9;
+  --muted:    #8b949e;
+  --blue:     #58a6ff;
+  --green:    #3fb950;
+  --red:      #f85149;
+  --orange:   #e3b341;
+  --purple:   #d2a8ff;
+  --cyan:     #79c0ff;
+  --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+}
+
+/* ── Reset & Base ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+a { color: var(--blue); text-decoration: none; }
+button { cursor: pointer; }
+.mono { font-family: var(--font-mono); }
+
+/* ── Scrollbar ──────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.logo-dot {
+  width: 10px; height: 10px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+.header-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(63,185,80,.15);
+  color: var(--green);
+  border: 1px solid rgba(63,185,80,.3);
+}
+
+/* ── Tab Navigation ─────────────────────────────────────────────────── */
+nav.tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  padding: 12px 20px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all .2s;
+  position: relative;
+  top: 1px;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+}
+.tab-btn .tab-icon { margin-right: 6px; }
+
+/* ── Main layout ─────────────────────────────────────────────────────── */
+main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+.tab-section { display: none; }
+.tab-section.active { display: block; }
+
+/* ── Cards ───────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+.card-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.card-value {
+  font-size: 26px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+.card-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: var(--font-mono);
+}
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.neutral  { color: var(--text); }
+
+/* ── Metric grid ─────────────────────────────────────────────────────── */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.metric-grid.wide { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+/* ── Section header ──────────────────────────────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px; height: 14px;
+  background: var(--blue);
+  border-radius: 2px;
+}
+
+/* ── Table ───────────────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: var(--surface2);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .15s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(88,166,255,.04); }
+tbody td {
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  vertical-align: middle;
+}
+.ticker-cell {
+  font-weight: 700;
+  color: var(--cyan);
+  font-size: 13px;
+}
+.expandable { cursor: pointer; }
+.expandable:hover td:first-child { color: var(--blue); }
+.expanded-row { display: none; }
+.expanded-row.open { display: table-row; }
+.expanded-content { padding: 0 !important; }
+.inner-table-wrap {
+  background: rgba(13,17,23,.6);
+  border-top: 1px solid var(--border);
+}
+
+/* ── Badge ───────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.badge.win  { background: rgba(63,185,80,.15);  color: var(--green); border: 1px solid rgba(63,185,80,.25); }
+.badge.loss { background: rgba(248,81,73,.15);  color: var(--red);   border: 1px solid rgba(248,81,73,.25); }
+.badge.cash { background: rgba(139,148,158,.15); color: var(--muted); border: 1px solid rgba(139,148,158,.25); }
+.badge.complete { background: rgba(63,185,80,.15);  color: var(--green); border: 1px solid rgba(63,185,80,.25); }
+.badge.pending  { background: rgba(227,179,65,.15); color: var(--orange); border: 1px solid rgba(227,179,65,.25); }
+
+/* ── Confidence bar ──────────────────────────────────────────────────── */
+.conf-bar-wrap { display: flex; align-items: center; gap: 6px; }
+.conf-bar {
+  width: 56px; height: 5px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.conf-fill {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 3px;
+  transition: width .3s;
+}
+
+/* ── Chart containers ────────────────────────────────────────────────── */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.chart-grid.full { grid-template-columns: 1fr; }
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+.chart-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: 14px;
+}
+.chart-container { position: relative; }
+
+/* ── Monthly heatmap ─────────────────────────────────────────────────── */
+.heatmap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.heatmap-table th {
+  padding: 6px 10px; text-align: center;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); background: var(--surface2);
+  border: 1px solid var(--border);
+}
+.heatmap-table td {
+  padding: 8px 10px; text-align: center;
+  font-family: var(--font-mono); font-size: 12px;
+  border: 1px solid var(--border);
+  transition: opacity .2s;
+}
+.hm-pos { background: rgba(63,185,80,VAR); color: var(--green); font-weight: 600; }
+.hm-neg { background: rgba(248,81,73,VAR); color: var(--red);   font-weight: 600; }
+.hm-zero { color: var(--muted); }
+.hm-year { color: var(--muted); font-weight: 600; background: var(--surface2); }
+
+/* ── Pipeline diagram ────────────────────────────────────────────────── */
+.pipeline-wrap { overflow-x: auto; padding-bottom: 8px; }
+.pipeline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 900px;
+  padding: 8px 0;
+}
+.pipe-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.pipe-box {
+  width: 130px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 12px;
+  text-align: center;
+  position: relative;
+  transition: border-color .2s, box-shadow .2s;
+}
+.pipe-box.complete {
+  border-color: rgba(63,185,80,.5);
+  box-shadow: 0 0 0 1px rgba(63,185,80,.12), 0 4px 16px rgba(63,185,80,.06);
+}
+.pipe-box.pending {
+  border-color: rgba(227,179,65,.4);
+}
+.pipe-num {
+  font-size: 10px; font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.pipe-name {
+  font-size: 11px; font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+.pipe-desc {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+.pipe-status {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.pipe-status.complete { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.pipe-status.pending  { background: var(--orange); }
+
+.pipe-arrow {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  height: 60px;
+  color: var(--border);
+  font-size: 18px;
+}
+.pipe-arrow span { margin-top: -8px; }
+
+/* split arrow for M4+M8 */
+.pipe-split { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pipe-split .pipe-box { width: 130px; }
+
+/* ── Stats bar ───────────────────────────────────────────────────────── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.stat-item { text-align: center; }
+.stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.stat-val { font-size: 18px; font-weight: 700; font-family: var(--font-mono); }
+
+/* ── Loading spinner ─────────────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-row td { text-align: center; padding: 32px; color: var(--muted); }
+
+/* ── Comparison bar ──────────────────────────────────────────────────── */
+.compare-bar-wrap { display: flex; gap: 2px; height: 4px; border-radius: 2px; overflow: hidden; margin-top: 4px; }
+.compare-segment { height: 100%; }
+
+/* ── Reason tags ─────────────────────────────────────────────────────── */
+.reason-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.reason-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 8px;
+  font-size: 10px; font-weight: 600; white-space: nowrap;
+}
+.reason-tag.sentiment  { background:rgba(88,166,255,.15); color:var(--blue);   border:1px solid rgba(88,166,255,.25); }
+.reason-tag.technical  { background:rgba(210,168,255,.15);color:var(--purple); border:1px solid rgba(210,168,255,.25); }
+.reason-tag.momentum   { background:rgba(63,185,80,.15);  color:var(--green);  border:1px solid rgba(63,185,80,.25); }
+.reason-tag.volume     { background:rgba(121,192,255,.15);color:var(--cyan);   border:1px solid rgba(121,192,255,.25); }
+.reason-tag.news       { background:rgba(227,179,65,.15); color:var(--orange); border:1px solid rgba(227,179,65,.25); }
+.reason-tag.model      { background:rgba(139,148,158,.15);color:var(--muted);  border:1px solid rgba(139,148,158,.25); }
+.reason-tag.trend      { background:rgba(63,185,80,.12);  color:var(--green);  border:1px solid rgba(63,185,80,.2); }
+.reason-tag.warning    { background:rgba(248,81,73,.12);  color:var(--red);    border:1px solid rgba(248,81,73,.2); }
+.reason-tag.weakness   { background:rgba(248,81,73,.12);  color:var(--red);    border:1px solid rgba(248,81,73,.2); }
+.reason-tag.entry      { background:rgba(63,185,80,.12);  color:var(--green);  border:1px solid rgba(63,185,80,.2); }
+.reason-tag.market     { background:rgba(210,168,255,.12);color:var(--purple); border:1px solid rgba(210,168,255,.2); }
+.reason-tag.accumulation{ background:rgba(88,166,255,.12);color:var(--blue);   border:1px solid rgba(88,166,255,.2); }
+
+/* ── Swing score bar ─────────────────────────────────────────────────── */
+.swing-score-bar { display:flex; align-items:center; gap:8px; }
+.score-track { flex:1; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.score-fill  { height:100%; border-radius:3px; transition:width .5s; }
+
+/* ── Setup badge ─────────────────────────────────────────────────────── */
+.setup-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:3px 8px; border-radius:8px;
+  font-size:10px; font-weight:700; letter-spacing:.04em;
+  white-space:nowrap;
+}
+.setup-badge.pullback    { background:rgba(63,185,80,.15);  color:var(--green);  border:1px solid rgba(63,185,80,.3); }
+.setup-badge.breakout    { background:rgba(88,166,255,.15); color:var(--blue);   border:1px solid rgba(88,166,255,.3); }
+.setup-badge.momentum    { background:rgba(210,168,255,.15);color:var(--purple); border:1px solid rgba(210,168,255,.3); }
+.setup-badge.recovery    { background:rgba(227,179,65,.15); color:var(--orange); border:1px solid rgba(227,179,65,.3); }
+.setup-badge.accumulation{ background:rgba(121,192,255,.15);color:var(--cyan);   border:1px solid rgba(121,192,255,.3); }
+.setup-badge.neutral     { background:rgba(139,148,158,.15);color:var(--muted);  border:1px solid rgba(139,148,158,.3); }
+
+/* ── Stale notice ────────────────────────────────────────────────────── */
+.stale-notice {
+  background: rgba(227,179,65,.08);
+  border: 1px solid rgba(227,179,65,.25);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--orange);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.stale-notice .icon { font-size: 16px; flex-shrink: 0; }
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  main { padding: 12px; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    News Alpha Agent
+    <span style="color:var(--muted);font-weight:400;font-size:12px;">/ NSE Equity Research</span>
+  </div>
+  <div class="header-meta">
+    <span id="last-updated">Loading...</span>
+    <span id="period-badge">—</span>
+    <button id="update-btn" onclick="triggerUpdate()" style="
+      background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.35);
+      color:var(--green);padding:4px 14px;border-radius:12px;font-size:11px;
+      font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px
+    ">
+      <span id="update-btn-icon">↻</span>
+      <span id="update-btn-text">Run Update</span>
+    </button>
+    <span id="stale-badge" style="display:none;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;background:rgba(227,179,65,.15);color:var(--orange);border:1px solid rgba(227,179,65,.3)">⚠ Data Stale</span>
+    <span class="header-badge" id="live-badge">LIVE</span>
+  </div>
+</header>
+
+<!-- ── Tab Navigation ─────────────────────────────────────────────────── -->
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="scan">
+    <span class="tab-icon">📡</span>Daily Scan
+  </button>
+  <button class="tab-btn" data-tab="history">
+    <span class="tab-icon">📋</span>History
+  </button>
+  <button class="tab-btn" data-tab="backtest">
+    <span class="tab-icon">📊</span>Backtest
+  </button>
+  <button class="tab-btn" data-tab="swing">
+    <span class="tab-icon">📈</span>Swing Trades
+  </button>
+  <button class="tab-btn" data-tab="pipeline">
+    <span class="tab-icon">⚙️</span>Pipeline
+  </button>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- TAB 1: DAILY SCAN                                                    -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<section id="tab-scan" class="tab-section active">
+
+  <!-- Live picks banner — shown only when source=live -->
+  <div id="live-picks-banner" style="display:none;background:linear-gradient(135deg,rgba(63,185,80,.12),rgba(88,166,255,.08));border:1px solid rgba(63,185,80,.35);border-radius:8px;padding:12px 20px;margin-bottom:16px;display:none;align-items:center;gap:14px">
+    <div style="font-size:22px;line-height:1">&#127358;</div>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:var(--green);letter-spacing:.5px">TOMORROW'S PICKS — LIVE</div>
+      <div style="font-size:12px;color:var(--text);margin-top:2px">Predictions for <strong id="picks-for-date" style="color:var(--cyan)">—</strong> &nbsp;|&nbsp; Scanned <span id="picks-scan-time" style="color:var(--muted)">—</span> &nbsp;|&nbsp; Based on today's prices + live news</div>
+    </div>
+    <div style="margin-left:auto;font-size:11px;color:var(--muted);text-align:right">
+      <span id="picks-candidates">—</span> candidates screened<br>
+      Avg confidence: <span id="picks-avg-conf" style="color:var(--green)">—</span>
+    </div>
+  </div>
+
+  <!-- Date + stats bar -->
+  <div class="stats-bar" id="scan-stats-bar">
+    <div class="stat-item">
+      <div class="stat-label" id="scan-date-label">Scan Date</div>
+      <div class="stat-val" id="scan-date" style="font-size:14px;color:var(--cyan)">—</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Stocks Selected</div>
+      <div class="stat-val" id="scan-n" style="color:var(--blue)">—</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label" id="scan-ret-label">Portfolio Return</div>
+      <div class="stat-val" id="scan-port-ret">—</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label" id="scan-bench-label">Benchmark Return</div>
+      <div class="stat-val" id="scan-bench-ret">—</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label" id="scan-winners-label">Winners</div>
+      <div class="stat-val" id="scan-winners" style="color:var(--green)">—</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label" id="scan-losers-label">Losers</div>
+      <div class="stat-val" id="scan-losers" style="color:var(--red)">—</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title" id="scan-section-title">Selected Stocks — Most Recent Trading Day</div>
+    <span style="font-size:11px;color:var(--muted)" id="scan-section-sub">Entry = Next Open → Exit = Next Close</span>
+  </div>
+
+  <!-- Stale data notice -->
+  <div id="stale-notice" class="stale-notice" style="display:none">
+    <span class="icon">⚠</span>
+    <div>
+      <strong>Why is this not today's data?</strong>
+      <div id="stale-reason" style="margin-top:4px;color:var(--text);opacity:.8"></div>
+      <div style="margin-top:6px">
+        Click <strong>Run Update</strong> in the header to fetch today's news + generate fresh predictions using the trained models (takes ~5 minutes).
+        Or schedule it: <code style="background:var(--surface2);padding:1px 5px;border-radius:3px">python run_daily_update.py</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="scan-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ticker</th>
+          <th>Why Selected</th>
+          <th>Predicted Return</th>
+          <th>Actual Return</th>
+          <th>Confidence</th>
+          <th>RSI</th>
+          <th>5d Return</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody id="scan-tbody">
+        <tr class="loading-row"><td colspan="9"><div class="spinner"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mini predicted vs actual chart for the day -->
+  <div style="margin-top:20px">
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-card-title">Predicted vs Actual — Today's Picks</div>
+        <div class="chart-container" style="height:240px">
+          <canvas id="scan-bar-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Prediction Accuracy (All Test Data)</div>
+        <div class="chart-container" style="height:240px">
+          <canvas id="scan-scatter-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- TAB 2: HISTORY                                                        -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<section id="tab-history" class="tab-section">
+
+  <div class="metric-grid" style="margin-bottom:20px" id="hist-summary-cards">
+    <!-- filled by JS -->
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Trade History — All Days (newest first)</div>
+    <span style="font-size:11px;color:var(--muted)">Click a row to expand picks &nbsp;|&nbsp; <span style="color:var(--green)">●</span> Live scans &nbsp; <span style="color:var(--blue)">●</span> Backtest</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="history-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Source</th>
+          <th>Picks</th>
+          <th>Port / Avg Return</th>
+          <th>Benchmark</th>
+          <th>Cum Portfolio</th>
+          <th>Winners</th>
+          <th>Losers</th>
+          <th>Pending</th>
+          <th>Day Result</th>
+        </tr>
+      </thead>
+      <tbody id="history-tbody">
+        <tr class="loading-row"><td colspan="10"><div class="spinner"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- TAB 3: BACKTEST                                                       -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<section id="tab-backtest" class="tab-section">
+
+  <!-- Key metrics -->
+  <div class="metric-grid wide" id="bt-metric-cards">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- Equity Curve -->
+  <div class="chart-grid full" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-card-title">Equity Curve — Portfolio vs Benchmark (Cumulative %)</div>
+      <div class="chart-container" style="height:280px">
+        <canvas id="equity-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawdown + Rolling Sharpe -->
+  <div class="chart-grid" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-card-title">Drawdown from Peak</div>
+      <div class="chart-container" style="height:200px">
+        <canvas id="drawdown-chart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Daily Returns — Portfolio vs Benchmark</div>
+      <div class="chart-container" style="height:200px">
+        <canvas id="daily-ret-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature importance + Monthly heatmap -->
+  <div class="chart-grid" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-card-title">Feature Importance — XGBoost (Top 12)</div>
+      <div class="chart-container" style="height:300px">
+        <canvas id="feat-imp-chart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Monthly Returns (%)</div>
+      <div id="monthly-heatmap-wrap" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <!-- Model metrics row -->
+  <div class="metric-grid" id="model-metric-cards">
+    <!-- filled by JS -->
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- TAB 4: SWING TRADES                                                   -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<section id="tab-swing" class="tab-section">
+
+  <div style="margin-bottom:16px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:13px;font-weight:600;color:var(--text)">Swing Trade Scanner — 15 to 30 Day Holds</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">
+        Stocks ranked by swing score: trend alignment + entry quality + sentiment momentum + volume
+      </div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+      <span class="setup-badge pullback">BULLISH PULLBACK</span>
+      <span class="setup-badge breakout">BREAKOUT</span>
+      <span class="setup-badge momentum">MOMENTUM</span>
+      <span class="setup-badge recovery">RECOVERY</span>
+      <span class="setup-badge accumulation">ACCUMULATION</span>
+    </div>
+  </div>
+
+  <!-- Score breakdown cards -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">
+    <div class="card" style="text-align:center">
+      <div class="card-title">Trend Score</div>
+      <div style="font-size:11px;color:var(--muted)">MA alignment, price above MA20/50, MA slope</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="card-title">Entry Quality</div>
+      <div style="font-size:11px;color:var(--muted)">RSI 35-60, near support, Bollinger position</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="card-title">Sentiment</div>
+      <div style="font-size:11px;color:var(--muted)">3-day & 7-day news sentiment + momentum</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="card-title">Volume Quality</div>
+      <div style="font-size:11px;color:var(--muted)">Above-average + consistent (not just 1-day spike)</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Top Swing Candidates (sorted by Swing Score)</div>
+    <span style="font-size:11px;color:var(--muted)">Score 0–100 | Ideal holding: 15–30 days</span>
+  </div>
+
+  <div id="swing-loading" style="text-align:center;padding:40px;color:var(--muted)">
+    <div class="spinner"></div>
+    <div style="margin-top:12px;font-size:12px">Running swing scanner...</div>
+  </div>
+
+  <div id="swing-content" style="display:none">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ticker</th>
+            <th>Setup</th>
+            <th>Swing Score</th>
+            <th>Score Breakdown</th>
+            <th>RSI</th>
+            <th>5d Return</th>
+            <th>20d Return</th>
+            <th>Vol Ratio</th>
+            <th>BB Position</th>
+            <th>Sentiment 3d</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody id="swing-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- TAB 5: PIPELINE                                                       -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<section id="tab-pipeline" class="tab-section">
+
+  <div class="section-header" style="margin-bottom:20px">
+    <div class="section-title">Pipeline Architecture — Module Status</div>
+    <span id="pipeline-legend" style="font-size:11px;color:var(--muted)"></span>
+  </div>
+
+  <!-- Pipeline flow diagram -->
+  <div class="card" style="margin-bottom:20px;padding:24px">
+    <div class="pipeline-wrap">
+      <div class="pipeline" id="pipeline-diagram">
+        <div style="color:var(--muted);font-size:12px;padding:20px"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data flow description -->
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">Data Sources</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0"></div>
+          <div>
+            <div style="font-size:12px;font-weight:600">Moneycontrol</div>
+            <div style="font-size:11px;color:var(--muted)">Primary — requests + BeautifulSoup, Playwright fallback</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0"></div>
+          <div>
+            <div style="font-size:12px;font-weight:600">Google News RSS</div>
+            <div style="font-size:11px;color:var(--muted)">Secondary — feedparser, RFC 2822 date parsing</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--purple);flex-shrink:0"></div>
+          <div>
+            <div style="font-size:12px;font-weight:600">NSE Announcements</div>
+            <div style="font-size:11px;color:var(--muted)">Tertiary — corporate filings feed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">ML Stack</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0"></div>
+          <div>
+            <div style="font-size:12px;font-weight:600">VADER + FinBERT Ensemble</div>
+            <div style="font-size:11px;color:var(--muted)">35% VADER + 65% FinBERT (ProsusAI/finbert)</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--cyan);flex-shrink:0"></div>
+          <div>
+            <div style="font-size:12px;font-weight:600">RandomForest + XGBoost</div>
+            <div style="font-size:11px;color:var(--muted)">Ensemble regressor — avg of RF + XGB predictions</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0"></div>
+          <div>
+            <div style="font-size:12px;font-weight:600">LogisticRegression</div>
+            <div style="font-size:11px;color:var(--muted)">Direction classifier — confidence score for filter</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Output files list -->
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">Output Artefacts</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:12px" id="output-files-grid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- JavaScript                                                              -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<script>
+/* ── Helpers ─────────────────────────────────────────────────────────── */
+const fmt = (v, digits=2, pct=true) => {
+  if (v === null || v === undefined) return '—';
+  const n = Number(v);
+  if (isNaN(n)) return '—';
+  const s = (n * (pct ? 100 : 1)).toFixed(digits);
+  return pct ? (n >= 0 ? `+${s}%` : `${s}%`) : s;
+};
+const fmtRaw = (v, d=2) => {
+  if (v === null || v === undefined) return '—';
+  const n = Number(v);
+  return isNaN(n) ? '—' : n.toFixed(d);
+};
+const cls = v => v > 0 ? 'positive' : v < 0 ? 'negative' : 'neutral';
+const sign = v => v >= 0 ? '+' : '';
+
+const CHART_DEFAULTS = {
+  color: '#c9d1d9',
+  borderColor: '#30363d',
+  backgroundColor: '#161b22',
+};
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#21262d';
+
+/* ── Tab switching ───────────────────────────────────────────────────── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ── Global summary ──────────────────────────────────────────────────── */
+let globalSummary = {};
+
+async function loadSummary() {
+  const r = await fetch('/api/summary');
+  const d = await r.json();
+  globalSummary = d;
+
+  document.getElementById('last-updated').textContent =
+    'Run: ' + (d.run_timestamp || '—').slice(0, 16).replace('T', ' ');
+  document.getElementById('period-badge').textContent =
+    `${d.period_start} → ${d.period_end}`;
+
+  renderBacktestCards(d);
+}
+
+/* ── ════ TAB 1: DAILY SCAN ════ ─────────────────────────────────────── */
+let scanBarChart = null;
+let scanScatterChart = null;
+
+async function loadDailyScan_OLD_UNUSED() {
+  const r = await fetch('/api/daily-scan');
+  const d = await r.json();
+
+  // Stats bar
+  document.getElementById('scan-date').textContent = d.date || '—';
+  document.getElementById('scan-n').textContent    = d.stats.n_stocks ?? '—';
+
+  const pr = d.stats.portfolio_return;
+  const br = d.stats.benchmark_return;
+  document.getElementById('scan-port-ret').textContent  = pr !== null ? fmt(pr) : '—';
+  document.getElementById('scan-port-ret').className    = 'stat-val ' + (pr >= 0 ? 'positive' : 'negative');
+  document.getElementById('scan-bench-ret').textContent = br !== null ? fmt(br) : '—';
+  document.getElementById('scan-bench-ret').className   = 'stat-val ' + (br >= 0 ? 'positive' : 'negative');
+  document.getElementById('scan-winners').textContent   = d.stats.winners ?? '—';
+  document.getElementById('scan-losers').textContent    = d.stats.losers  ?? '—';
+
+  // Table
+  const tbody = document.getElementById('scan-tbody');
+  tbody.innerHTML = '';
+  if (!d.stocks || d.stocks.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:32px">No stocks selected for this day (cash position)</td></tr>';
+    return;
+  }
+
+  d.stocks.forEach((s, i) => {
+    const pred   = s.predicted_return;
+    const actual = s.actual_return;
+    const diff   = (pred !== null && actual !== null) ? (actual - pred) : null;
+    const confPct = s.confidence !== null ? ((s.confidence - 0.5) / 0.5 * 100).toFixed(0) : 0;
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${i + 1}</td>
+      <td class="ticker-cell">${s.ticker}</td>
+      <td class="mono ${pred !== null ? cls(pred) : ''}">
+        ${pred !== null ? fmt(pred, 3) : '—'}
+      </td>
+      <td class="mono ${actual !== null ? cls(actual) : ''}">
+        ${actual !== null ? fmt(actual, 3) : '—'}
+      </td>
+      <td class="mono ${diff !== null ? cls(diff) : ''}">
+        ${diff !== null ? fmt(diff, 3) : '—'}
+      </td>
+      <td class="mono">${s.entry_price !== null ? '₹'+fmtRaw(s.entry_price) : '—'}</td>
+      <td class="mono">${s.exit_price  !== null ? '₹'+fmtRaw(s.exit_price)  : '—'}</td>
+      <td>
+        <div class="conf-bar-wrap">
+          <div class="conf-bar"><div class="conf-fill" style="width:${confPct}%"></div></div>
+          <span class="mono" style="font-size:11px">${s.confidence !== null ? (s.confidence*100).toFixed(1)+'%' : '—'}</span>
+        </div>
+      </td>
+      <td>
+        ${s.win === true  ? '<span class="badge win">▲ WIN</span>'  :
+          s.win === false ? '<span class="badge loss">▼ LOSS</span>' :
+                            '<span class="badge cash">—</span>'}
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  // Bar chart: predicted vs actual for today's picks
+  const tickers = d.stocks.map(s => s.ticker);
+  const preds   = d.stocks.map(s => s.predicted_return !== null ? (s.predicted_return * 100) : 0);
+  const actuals = d.stocks.map(s => s.actual_return    !== null ? (s.actual_return    * 100) : 0);
+
+  if (scanBarChart) scanBarChart.destroy();
+  scanBarChart = new Chart(document.getElementById('scan-bar-chart'), {
+    type: 'bar',
+    data: {
+      labels: tickers,
+      datasets: [
+        { label: 'Predicted %', data: preds,  backgroundColor: 'rgba(88,166,255,.6)',  borderColor: '#58a6ff', borderWidth: 1 },
+        { label: 'Actual %',   data: actuals, backgroundColor: actuals.map(v => v >= 0 ? 'rgba(63,185,80,.6)' : 'rgba(248,81,73,.6)'),
+          borderColor: actuals.map(v => v >= 0 ? '#3fb950' : '#f85149'), borderWidth: 1 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#8b949e', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#8b949e', font: { size: 10 } } },
+        y: {
+          ticks: { color: '#8b949e', callback: v => v.toFixed(1) + '%' },
+          grid: { color: '#21262d' },
+        }
+      }
+    }
+  });
+
+  // Load scatter from separate endpoint
+  loadScanScatter();
+}
+
+async function loadScanScatter_OLD_UNUSED() {
+  const r = await fetch('/api/predictions-scatter?limit=600');
+  const d = await r.json();
+  if (!d.points || d.points.length === 0) return;
+
+  const unsel = d.points.filter(p => !p.selected);
+  const sel   = d.points.filter(p =>  p.selected);
+
+  if (scanScatterChart) scanScatterChart.destroy();
+  scanScatterChart = new Chart(document.getElementById('scan-scatter-chart'), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'All predictions',
+          data: unsel.map(p => ({ x: p.predicted, y: p.actual })),
+          backgroundColor: 'rgba(88,166,255,.12)',
+          pointRadius: 2.5,
+          pointHoverRadius: 4,
+        },
+        {
+          label: 'Selected trades',
+          data: sel.map(p => ({ x: p.predicted, y: p.actual })),
+          backgroundColor: sel.map(p => p.actual >= 0 ? 'rgba(63,185,80,.7)' : 'rgba(248,81,73,.7)'),
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#8b949e', font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.raw.x >= 0 ? '+' : ''}${ctx.raw.x?.toFixed(2)}% pred / ${ctx.raw.y >= 0 ? '+' : ''}${ctx.raw.y?.toFixed(2)}% actual`,
+          }
+        }
+      },
+      scales: {
+        x: { title: { display: true, text: 'Predicted Return (%)', color: '#8b949e', font: { size: 10 } }, ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+        y: { title: { display: true, text: 'Actual Return (%)',    color: '#8b949e', font: { size: 10 } }, ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+      }
+    }
+  });
+}
+
+/* ── ════ TAB 2: HISTORY ════ ─────────────────────────────────────────── */
+async function loadHistory() {
+  const r = await fetch('/api/history');
+  const d = await r.json();
+  const days = d.days || [];
+
+  const liveDays     = days.filter(x => x.source === 'live');
+  const activeDays   = days.filter(x => x.n_stocks > 0);
+  const totalWins    = days.reduce((a, x) => a + x.winners, 0);
+  const totalLosses  = days.reduce((a, x) => a + x.losers,  0);
+  const totalPending = liveDays.reduce((a, x) => a + (x.pending || 0), 0);
+  // Cumulative return: use last backtest day's cum_portfolio (most reliable)
+  const btDay = days.find(x => x.source === 'backtest' && x.cum_portfolio !== null);
+  const cumFinal = btDay ? btDay.cum_portfolio : null;
+
+  document.getElementById('hist-summary-cards').innerHTML = `
+    <div class="card"><div class="card-title">Total Days</div><div class="card-value">${days.length}</div></div>
+    <div class="card"><div class="card-title">Live Scans</div><div class="card-value" style="color:var(--green)">${liveDays.length}</div></div>
+    <div class="card"><div class="card-title">Total Trades</div><div class="card-value">${totalWins + totalLosses + totalPending}</div></div>
+    <div class="card"><div class="card-title">Winners</div><div class="card-value" style="color:var(--green)">${totalWins}</div></div>
+    <div class="card"><div class="card-title">Losers</div><div class="card-value" style="color:var(--red)">${totalLosses}</div></div>
+    <div class="card"><div class="card-title">Pending</div><div class="card-value" style="color:var(--orange)">${totalPending}</div></div>
+    <div class="card">
+      <div class="card-title">Backtest Cum Return</div>
+      <div class="card-value ${cumFinal !== null ? cls(cumFinal) : ''}">${cumFinal !== null ? fmt(cumFinal) : '—'}</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('history-tbody');
+  tbody.innerHTML = '';
+
+  if (days.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">No history data found</td></tr>';
+    return;
+  }
+
+  days.forEach((day, idx) => {
+    const isLive = day.source === 'live';
+    const pr     = day.portfolio_return;
+    const br     = day.benchmark_return;
+    const cp     = day.cum_portfolio;
+    const isCash = day.n_stocks === 0;
+
+    const sourceBadge = isLive
+      ? `<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.3)">LIVE</span>`
+      : `<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(88,166,255,.12);color:var(--blue);border:1px solid rgba(88,166,255,.25)">BACKTEST</span>`;
+
+    const prLabel = isLive ? (pr !== null ? fmt(pr, 3) + ' avg' : '—') : (pr !== null ? fmt(pr) : '—');
+    const pendingCell = isLive ? `<td style="color:var(--orange)">${day.pending ?? 0}</td>` : `<td style="color:var(--muted)">—</td>`;
+
+    let dayResultBadge;
+    if (isCash) {
+      dayResultBadge = '<span class="badge cash">CASH</span>';
+    } else if (isLive && (day.pending ?? 0) > 0 && day.winners + day.losers === 0) {
+      dayResultBadge = '<span class="badge cash">PENDING</span>';
+    } else if (day.winners > day.losers) {
+      dayResultBadge = '<span class="badge win">▲ UP</span>';
+    } else if (day.losers > day.winners) {
+      dayResultBadge = '<span class="badge loss">▼ DOWN</span>';
+    } else {
+      dayResultBadge = '<span class="badge cash">MIXED</span>';
+    }
+
+    const row = document.createElement('tr');
+    row.className = 'expandable';
+    row.dataset.idx = idx;
+    row.innerHTML = `
+      <td style="color:var(--cyan);font-weight:600">${day.date}</td>
+      <td>${sourceBadge}</td>
+      <td style="color:${isCash ? 'var(--muted)' : 'var(--text)'}">${isCash ? '—' : day.n_stocks}</td>
+      <td class="${pr !== null ? cls(pr) : ''}">${prLabel}</td>
+      <td class="${br !== null ? cls(br) : ''}">${br !== null ? fmt(br) : '—'}</td>
+      <td class="${cp !== null ? cls(cp) : ''}">${cp !== null ? fmt(cp) : '—'}</td>
+      <td style="color:var(--green)">${day.winners}</td>
+      <td style="color:var(--red)">${day.losers}</td>
+      ${pendingCell}
+      <td>${dayResultBadge}</td>
+    `;
+    tbody.appendChild(row);
+
+    // Expanded inner table
+    const expRow = document.createElement('tr');
+    expRow.className = 'expanded-row';
+    expRow.id = `exp-${idx}`;
+    const colspan = 10;
+
+    if (day.stocks && day.stocks.length > 0) {
+      const reasonCol = isLive
+        ? `<th style="padding:6px 0;font-size:10px;text-align:left;color:var(--muted);font-weight:600">WHY SELECTED</th>` : '';
+      const innerRows = day.stocks.map(s => {
+        const ar = s.actual_return;
+        const resultBadge = s.result === 'WIN'
+          ? '<span class="badge win" style="font-size:10px">WIN</span>'
+          : s.result === 'LOSS'
+            ? '<span class="badge loss" style="font-size:10px">LOSS</span>'
+            : '<span class="badge cash" style="font-size:10px">PENDING</span>';
+        const reasonTd = isLive
+          ? `<td style="padding:7px 14px;font-size:11px;color:var(--muted);max-width:260px;line-height:1.4">${s.reason_text || '—'}</td>`
+          : '';
+        const entryExit = (s.entry_price && s.exit_price)
+          ? `<span style="color:var(--muted);font-size:10px">₹${s.entry_price} → ₹${s.exit_price}</span>`
+          : '';
+        return `
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:7px 14px;color:var(--cyan);font-weight:600">${s.ticker}</td>
+            <td style="padding:7px 14px;color:${s.predicted_return !== null ? (s.predicted_return >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--muted)'}">
+              ${s.predicted_return !== null ? fmt(s.predicted_return, 3) : '—'}
+            </td>
+            <td style="padding:7px 14px;color:${ar !== null ? (ar >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--muted)'}">
+              ${ar !== null ? fmt(ar, 3) : '—'}
+              <div>${entryExit}</div>
+            </td>
+            <td style="padding:7px 14px;color:var(--muted)">${s.confidence !== null ? (s.confidence*100).toFixed(1)+'%' : '—'}</td>
+            <td style="padding:7px 14px">${resultBadge}</td>
+            ${reasonTd}
+          </tr>
+        `;
+      }).join('');
+
+      expRow.innerHTML = `
+        <td colspan="${colspan}" class="expanded-content">
+          <div class="inner-table-wrap" style="padding:0 14px 4px">
+            <table style="width:100%;font-size:12px">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border)">
+                  <th style="padding:6px 0;font-size:10px;text-align:left;color:var(--muted);font-weight:600">TICKER</th>
+                  <th style="padding:6px 0;font-size:10px;text-align:left;color:var(--muted);font-weight:600">PREDICTED</th>
+                  <th style="padding:6px 0;font-size:10px;text-align:left;color:var(--muted);font-weight:600">ACTUAL</th>
+                  <th style="padding:6px 0;font-size:10px;text-align:left;color:var(--muted);font-weight:600">CONFIDENCE</th>
+                  <th style="padding:6px 0;font-size:10px;text-align:left;color:var(--muted);font-weight:600">RESULT</th>
+                  ${reasonCol}
+                </tr>
+              </thead>
+              <tbody>${innerRows}</tbody>
+            </table>
+          </div>
+        </td>
+      `;
+    } else {
+      expRow.innerHTML = `<td colspan="${colspan}" class="expanded-content"><div style="padding:12px 14px;color:var(--muted);font-size:12px">No trades — cash position</div></td>`;
+    }
+    tbody.appendChild(expRow);
+
+    row.addEventListener('click', () => {
+      expRow.classList.toggle('open');
+    });
+  });
+}
+
+/* ── ════ TAB 3: BACKTEST ════ ────────────────────────────────────────── */
+let equityChart = null;
+let drawdownChart = null;
+let dailyRetChart = null;
+let featImpChart = null;
+
+function renderBacktestCards(d) {
+  const bt = d.backtest || {};
+  const mo = d.model   || {};
+
+  const cards = [
+    { label: 'Total Return',     val: fmt(bt.total_return),          sub: `Ann: ${fmt(bt.annualised_return)}`,        color: bt.total_return > 0 ? 'var(--green)' : 'var(--red)' },
+    { label: 'Sharpe Ratio',     val: fmtRaw(bt.sharpe_ratio, 3),    sub: `Benchmark: ${fmtRaw(bt.benchmark_sharpe, 3)}`,  color: bt.sharpe_ratio > 1 ? 'var(--green)' : 'var(--orange)' },
+    { label: 'Max Drawdown',     val: fmt(bt.max_drawdown),          sub: `Calmar: ${fmtRaw(bt.calmar_ratio, 2)}`,     color: 'var(--red)' },
+    { label: 'Win Rate',         val: bt.win_rate ? (bt.win_rate*100).toFixed(1)+'%' : '—', sub: `${bt.total_trades ?? '—'} trades`,  color: bt.win_rate > 0.5 ? 'var(--green)' : 'var(--orange)' },
+    { label: 'Alpha vs Bench',   val: fmt(bt.excess_return),         sub: `Bench: ${fmt(bt.benchmark_total_return)}`,  color: bt.excess_return > 0 ? 'var(--green)' : 'var(--red)' },
+    { label: 'Volatility (Ann)', val: fmt(bt.volatility_annual),     sub: `${bt.active_trading_days ?? '—'} active days`,  color: 'var(--orange)' },
+    { label: 'Avg Stocks / Day', val: bt.avg_stocks_per_day ?? '—',  sub: `${bt.cash_days ?? '—'} cash days`,         color: 'var(--blue)' },
+  ];
+
+  document.getElementById('bt-metric-cards').innerHTML = cards.map(c => `
+    <div class="card">
+      <div class="card-title">${c.label}</div>
+      <div class="card-value" style="color:${c.color}">${c.val}</div>
+      <div class="card-sub">${c.sub}</div>
+    </div>
+  `).join('');
+
+  const modelCards = [
+    { label: 'Direction Accuracy', val: mo.direction_accuracy ? mo.direction_accuracy.toFixed(2)+'%' : '—', color: mo.direction_accuracy > 52 ? 'var(--green)' : 'var(--orange)' },
+    { label: 'Info Coefficient',   val: fmtRaw(mo.ic, 4),     color: mo.ic > 0.05 ? 'var(--green)' : 'var(--muted)' },
+    { label: 'Profit Factor',      val: fmtRaw(mo.profit_factor, 3), color: mo.profit_factor > 1 ? 'var(--green)' : 'var(--red)' },
+    { label: 'RMSE',               val: fmtRaw(mo.rmse, 5),   color: 'var(--text)' },
+    { label: 'Expectancy / Trade', val: mo.expectancy ? fmt(mo.expectancy, 4) : '—', color: mo.expectancy > 0 ? 'var(--green)' : 'var(--red)' },
+  ];
+  document.getElementById('model-metric-cards').innerHTML = modelCards.map(c => `
+    <div class="card">
+      <div class="card-title">${c.label}</div>
+      <div class="card-value" style="font-size:20px;color:${c.color}">${c.val}</div>
+    </div>
+  `).join('');
+}
+
+async function loadEquityCurve() {
+  const r = await fetch('/api/equity-curve');
+  const d = await r.json();
+  if (!d.dates || d.dates.length === 0) return;
+
+  // Equity curve
+  if (equityChart) equityChart.destroy();
+  equityChart = new Chart(document.getElementById('equity-chart'), {
+    type: 'line',
+    data: {
+      labels: d.dates,
+      datasets: [
+        {
+          label: 'Portfolio',
+          data: d.portfolio,
+          borderColor: '#58a6ff', backgroundColor: 'rgba(88,166,255,.08)',
+          borderWidth: 2, pointRadius: 0, fill: false, tension: 0.1,
+        },
+        {
+          label: 'Benchmark',
+          data: d.benchmark,
+          borderColor: '#f85149', backgroundColor: 'rgba(248,81,73,.05)',
+          borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.1, borderDash: [4, 4],
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#8b949e', font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.raw >= 0 ? '+' : ''}${ctx.raw?.toFixed(2)}%`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#8b949e', maxTicksLimit: 8 }, grid: { color: '#21262d' } },
+        y: {
+          ticks: { color: '#8b949e', callback: v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%' },
+          grid: { color: '#21262d' },
+        }
+      }
+    }
+  });
+
+  // Drawdown
+  if (drawdownChart) drawdownChart.destroy();
+  drawdownChart = new Chart(document.getElementById('drawdown-chart'), {
+    type: 'line',
+    data: {
+      labels: d.dates,
+      datasets: [{
+        label: 'Drawdown',
+        data: d.drawdown,
+        borderColor: '#f85149', backgroundColor: 'rgba(248,81,73,.15)',
+        borderWidth: 1.5, pointRadius: 0, fill: true, tension: 0.1,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#8b949e', maxTicksLimit: 6 }, grid: { color: '#21262d' } },
+        y: { ticks: { color: '#8b949e', callback: v => v.toFixed(1) + '%' }, grid: { color: '#21262d' } },
+      }
+    }
+  });
+
+  // Daily returns bar
+  if (dailyRetChart) dailyRetChart.destroy();
+  dailyRetChart = new Chart(document.getElementById('daily-ret-chart'), {
+    type: 'bar',
+    data: {
+      labels: d.dates,
+      datasets: [
+        {
+          label: 'Portfolio',
+          data: d.portfolio_returns,
+          backgroundColor: d.portfolio_returns.map(v => v >= 0 ? 'rgba(63,185,80,.6)' : 'rgba(248,81,73,.6)'),
+          borderWidth: 0,
+        },
+        {
+          label: 'Benchmark',
+          data: d.benchmark_returns,
+          backgroundColor: 'rgba(139,148,158,.25)',
+          borderWidth: 0,
+          type: 'line',
+          borderColor: '#8b949e',
+          pointRadius: 0,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#8b949e', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { display: false }, grid: { display: false } },
+        y: { ticks: { color: '#8b949e', callback: v => v.toFixed(1) + '%' }, grid: { color: '#21262d' } },
+      }
+    }
+  });
+}
+
+async function loadFeatureImportance() {
+  const r = await fetch('/api/feature-importance');
+  const d = await r.json();
+  const data = d.xgb || d.rf || [];
+  if (!data.length) return;
+
+  const labels = [...data].reverse().map(x => x.feature);
+  const values = [...data].reverse().map(x => x.importance);
+
+  if (featImpChart) featImpChart.destroy();
+  featImpChart = new Chart(document.getElementById('feat-imp-chart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Importance',
+        data: values,
+        backgroundColor: 'rgba(210,168,255,.65)',
+        borderColor: '#d2a8ff',
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#8b949e', callback: v => v.toFixed(4) }, grid: { color: '#21262d' } },
+        y: { ticks: { color: '#c9d1d9', font: { size: 10 } } },
+      }
+    }
+  });
+}
+
+async function loadMonthlyHeatmap() {
+  const r = await fetch('/api/monthly-returns');
+  const d = await r.json();
+  const months = d.months || [];
+  if (!months.length) return;
+
+  const years = [...new Set(months.map(m => m.year))].sort();
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // Build 2D map
+  const data = {};
+  months.forEach(m => { data[`${m.year}-${m.month}`] = m.return; });
+
+  let html = '<table class="heatmap-table"><thead><tr><th>Year</th>';
+  monthNames.forEach(mn => html += `<th>${mn}</th>`);
+  html += '</tr></thead><tbody>';
+
+  years.forEach(yr => {
+    html += `<tr><td class="hm-year">${yr}</td>`;
+    for (let mo = 1; mo <= 12; mo++) {
+      const v = data[`${yr}-${mo}`];
+      if (v === undefined) {
+        html += '<td style="color:var(--border)">—</td>';
+      } else {
+        const alpha = Math.min(Math.abs(v) / 6, 0.85).toFixed(2);
+        const bg = v > 0
+          ? `background:rgba(63,185,80,${alpha})`
+          : `background:rgba(248,81,73,${alpha})`;
+        html += `<td style="${bg};color:${v > 0 ? '#3fb950' : '#f85149'};font-weight:600">
+                   ${v > 0 ? '+' : ''}${v.toFixed(2)}%
+                 </td>`;
+      }
+    }
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('monthly-heatmap-wrap').innerHTML = html;
+}
+
+/* ── ════ TAB 4: PIPELINE ════ ────────────────────────────────────────── */
+async function loadPipeline() {
+  const r = await fetch('/api/pipeline-status');
+  const d = await r.json();
+  const modules = d.modules || [];
+
+  const completed = modules.filter(m => m.status === 'complete').length;
+  document.getElementById('pipeline-legend').textContent =
+    `${completed} / ${modules.length} modules complete`;
+
+  // Build pipeline diagram
+  const diag = document.getElementById('pipeline-diagram');
+  diag.innerHTML = '';
+
+  modules.forEach((mod, i) => {
+    // Arrow before (except first)
+    if (i > 0) {
+      const arrow = document.createElement('div');
+      arrow.className = 'pipe-arrow';
+      arrow.innerHTML = '<span>→</span>';
+      diag.appendChild(arrow);
+    }
+
+    const node = document.createElement('div');
+    node.className = 'pipe-node';
+    node.innerHTML = `
+      <div class="pipe-box ${mod.status}">
+        <div class="pipe-status ${mod.status}"></div>
+        <div class="pipe-num">MODULE ${mod.module}</div>
+        <div class="pipe-name">${mod.name}</div>
+        <div class="pipe-desc">${mod.desc}</div>
+      </div>
+    `;
+    diag.appendChild(node);
+  });
+
+  // Output files grid
+  const files = [
+    { name: 'trades.csv',               desc: 'Per-trade log',             icon: '📄' },
+    { name: 'predictions.csv',          desc: 'All test predictions',      icon: '📄' },
+    { name: 'daily_returns.csv',        desc: 'Daily P&L series',          icon: '📄' },
+    { name: 'performance_metrics.json', desc: 'Full metrics dict',         icon: '📋' },
+    { name: 'run_summary.txt',          desc: 'Human-readable summary',    icon: '📝' },
+    { name: 'equity_curve.png',         desc: 'Portfolio vs benchmark',    icon: '📈' },
+    { name: 'rolling_sharpe.png',       desc: '30-day rolling Sharpe',     icon: '📊' },
+    { name: 'prediction_scatter.png',   desc: 'Predicted vs actual',       icon: '🔵' },
+    { name: 'feature_importance.png',   desc: 'RF & XGB importances',      icon: '📊' },
+    { name: 'return_distribution.png',  desc: 'Daily return histograms',   icon: '📊' },
+    { name: 'drawdown.png',             desc: 'Underwater chart',          icon: '📉' },
+    { name: 'monthly_heatmap.png',      desc: 'Monthly return calendar',   icon: '🗓️' },
+  ];
+
+  document.getElementById('output-files-grid').innerHTML = files.map(f => `
+    <a href="/charts/${f.name}" target="_blank"
+       style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;transition:border-color .2s;color:var(--text);text-decoration:none"
+       onmouseover="this.style.borderColor='var(--blue)'"
+       onmouseout="this.style.borderColor='var(--border)'">
+      <span style="font-size:16px">${f.icon}</span>
+      <div>
+        <div style="font-size:12px;font-family:var(--font-mono);color:var(--cyan)">${f.name}</div>
+        <div style="font-size:10px;color:var(--muted)">${f.desc}</div>
+      </div>
+    </a>
+  `).join('');
+}
+
+/* ── Reason tag renderer ─────────────────────────────────────────────── */
+function renderReasonTags(tags) {
+  if (!tags || tags.length === 0)
+    return '<span class="reason-tag model">ML ensemble signal</span>';
+  return tags.map(t =>
+    `<span class="reason-tag ${t.type || 'model'}">${t.label}</span>`
+  ).join('');
+}
+
+/* ── Stale + update button ───────────────────────────────────────────── */
+let updatePollInterval = null;
+
+async function checkUpdateStatus() {
+  try {
+    const r = await fetch('/api/update-status');
+    const d = await r.json();
+    const staleNotice = document.getElementById('stale-notice');
+    const staleReason = document.getElementById('stale-reason');
+    const staleBadge  = document.getElementById('stale-badge');
+    const liveBadge   = document.getElementById('live-badge');
+    const updateIcon  = document.getElementById('update-btn-icon');
+    const updateText  = document.getElementById('update-btn-text');
+
+    if (d.is_stale) {
+      if (staleNotice)  staleNotice.style.display = 'flex';
+      if (staleReason)  staleReason.textContent   = d.why_stale;
+      if (staleBadge)   staleBadge.style.display  = 'inline-flex';
+      if (liveBadge) {
+        liveBadge.textContent  = 'BACKTEST DATA';
+        liveBadge.style.background  = 'rgba(227,179,65,.15)';
+        liveBadge.style.color       = 'var(--orange)';
+        liveBadge.style.borderColor = 'rgba(227,179,65,.3)';
+      }
+    } else {
+      if (staleNotice) staleNotice.style.display = 'none';
+      if (staleBadge)  staleBadge.style.display  = 'none';
+    }
+
+    if (d.update_running) {
+      if (updateIcon) updateIcon.style.animation = 'spin .7s linear infinite';
+      if (updateText) updateText.textContent = 'Updating...';
+      if (!updatePollInterval)
+        updatePollInterval = setInterval(checkUpdateStatus, 5000);
+      window._wasUpdating = true;
+    } else {
+      if (updateIcon) updateIcon.style.animation = '';
+      if (updateText) updateText.textContent = d.last_error ? 'Update Failed' : 'Run Update';
+      if (updatePollInterval) { clearInterval(updatePollInterval); updatePollInterval = null; }
+      // If an update just finished, reload the daily scan to show fresh picks
+      if (window._wasUpdating) {
+        window._wasUpdating = false;
+        loadDailyScan();
+      }
+    }
+    if (d.last_date) {
+      document.getElementById('last-updated').textContent =
+        `Data: ${d.last_date}  |  Run: ${(globalSummary.run_timestamp || '—').slice(0,16).replace('T',' ')}`;
+    }
+  } catch(e) {}
+}
+
+async function triggerUpdate() {
+  const btn = document.getElementById('update-btn');
+  btn.disabled = true;
+  const r = await fetch('/api/run-update', { method: 'POST' });
+  const d = await r.json();
+  if (d.status === 'started') checkUpdateStatus();
+  setTimeout(() => { btn.disabled = false; }, 3000);
+}
+
+/* ── Daily Scan (v2 with reasons) ───────────────────────────────────── */
+async function loadDailyScan() {
+  const r = await fetch('/api/daily-scan-v2');
+  const d = await r.json();
+
+  const isLive = d.source === 'live';
+  // Normalize: live uses d.picks[], backtest uses d.stocks[]
+  const stocks = isLive ? (d.picks || []) : (d.stocks || []);
+
+  // ── Banner: show for live picks only ──────────────────────────────
+  const banner = document.getElementById('live-picks-banner');
+  if (isLive && banner) {
+    banner.style.display = 'flex';
+    const fd = d.for_date || '—';
+    document.getElementById('picks-for-date').textContent   = fd;
+    document.getElementById('picks-scan-time').textContent  = d.scan_time_ist || d.date || '—';
+    document.getElementById('picks-candidates').textContent = d.n_candidates ?? '—';
+    const avgConf = d.avg_confidence;
+    document.getElementById('picks-avg-conf').textContent   = avgConf != null ? (avgConf * 100).toFixed(1) + '%' : '—';
+  } else if (banner) {
+    banner.style.display = 'none';
+  }
+
+  // ── Section title ─────────────────────────────────────────────────
+  const titleEl = document.getElementById('scan-section-title');
+  const subEl   = document.getElementById('scan-section-sub');
+  if (isLive && d.for_date) {
+    if (titleEl) titleEl.textContent = `Tomorrow's Picks — for ${d.for_date}`;
+    if (subEl)   subEl.textContent   = 'Live scan · predictions for next trading session';
+  } else {
+    if (titleEl) titleEl.textContent = 'Selected Stocks — Most Recent Trading Day';
+    if (subEl)   subEl.textContent   = 'Entry = Next Open → Exit = Next Close';
+  }
+
+  // ── Stats bar ─────────────────────────────────────────────────────
+  if (isLive) {
+    document.getElementById('scan-date-label').textContent    = 'Scanned On';
+    document.getElementById('scan-ret-label').textContent     = 'Avg Predicted';
+    document.getElementById('scan-bench-label').textContent   = 'Avg Confidence';
+    document.getElementById('scan-winners-label').textContent = 'Bullish Picks';
+    document.getElementById('scan-losers-label').textContent  = 'Candidates';
+
+    document.getElementById('scan-date').textContent = d.date || '—';
+    document.getElementById('scan-n').textContent    = d.n_picks ?? stocks.length;
+
+    const apr = d.avg_predicted_return;
+    document.getElementById('scan-port-ret').textContent = apr != null ? fmt(apr, 3) : '—';
+    document.getElementById('scan-port-ret').className   = 'stat-val ' + (apr != null && apr >= 0 ? 'positive' : 'negative');
+
+    const ac = d.avg_confidence;
+    document.getElementById('scan-bench-ret').textContent = ac != null ? (ac * 100).toFixed(1) + '%' : '—';
+    document.getElementById('scan-bench-ret').className   = 'stat-val positive';
+
+    document.getElementById('scan-winners').textContent = stocks.length;
+    document.getElementById('scan-losers').textContent  = d.n_candidates ?? '—';
+  } else {
+    document.getElementById('scan-date-label').textContent    = 'Scan Date';
+    document.getElementById('scan-ret-label').textContent     = 'Portfolio Return';
+    document.getElementById('scan-bench-label').textContent   = 'Benchmark Return';
+    document.getElementById('scan-winners-label').textContent = 'Winners';
+    document.getElementById('scan-losers-label').textContent  = 'Losers';
+
+    document.getElementById('scan-date').textContent = d.date || '—';
+    document.getElementById('scan-n').textContent    = d.stats?.n_stocks ?? '—';
+    const pr = d.stats?.portfolio_return;
+    const br = d.stats?.benchmark_return;
+    document.getElementById('scan-port-ret').textContent  = pr != null ? fmt(pr) : '—';
+    document.getElementById('scan-port-ret').className    = 'stat-val ' + (pr >= 0 ? 'positive' : 'negative');
+    document.getElementById('scan-bench-ret').textContent = br != null ? fmt(br) : '—';
+    document.getElementById('scan-bench-ret').className   = 'stat-val ' + (br >= 0 ? 'positive' : 'negative');
+    document.getElementById('scan-winners').textContent   = d.stats?.winners ?? '—';
+    document.getElementById('scan-losers').textContent    = d.stats?.losers  ?? '—';
+  }
+
+  // ── Table ─────────────────────────────────────────────────────────
+  const tbody = document.getElementById('scan-tbody');
+  tbody.innerHTML = '';
+  if (!stocks.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:32px">No stocks selected — click <strong>Run Update</strong> to generate live picks</td></tr>';
+    return;
+  }
+
+  stocks.forEach((s, i) => {
+    const pred    = s.predicted_return;
+    const actual  = s.actual_return;
+    const rsi     = s.rsi_14;
+    const ret5d   = s.return_5d;
+    const conf    = s.confidence;
+    const confPct = conf !== null && conf !== undefined ? ((conf - 0.5) / 0.5 * 100).toFixed(0) : 0;
+    const resultCell = isLive
+      ? `<span class="badge cash" title="Will update tomorrow after market close">LIVE PICK</span>`
+      : (s.win === true ? '<span class="badge win">▲ WIN</span>' : s.win === false ? '<span class="badge loss">▼ LOSS</span>' : '<span class="badge cash">PENDING</span>');
+    // For live picks, show price instead of actual return
+    const actualCell = isLive
+      ? `<span style="color:var(--muted);font-size:11px">₹${s.price_close != null ? s.price_close.toFixed(2) : '—'}</span>`
+      : (actual !== null && actual !== undefined ? `<span class="mono ${cls(actual)}">${fmt(actual, 3)}</span>` : '<span style="color:var(--muted)">PENDING</span>');
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${i + 1}</td>
+      <td class="ticker-cell">${s.ticker}</td>
+      <td style="min-width:200px"><div class="reason-tags">${renderReasonTags(s.reason_tags)}</div></td>
+      <td class="mono ${pred !== null ? cls(pred) : ''}">${pred !== null ? fmt(pred, 3) : '—'}</td>
+      <td>${actualCell}</td>
+      <td>
+        <div class="conf-bar-wrap">
+          <div class="conf-bar"><div class="conf-fill" style="width:${confPct}%"></div></div>
+          <span class="mono" style="font-size:11px">${conf !== null && conf !== undefined ? (conf*100).toFixed(1)+'%' : '—'}</span>
+        </div>
+      </td>
+      <td class="mono ${rsi !== null ? (rsi < 35 ? 'positive' : rsi > 65 ? 'negative' : 'neutral') : ''}">${rsi !== null && rsi !== undefined ? rsi.toFixed(0) : '—'}</td>
+      <td class="mono ${ret5d !== null ? cls(ret5d) : ''}">${ret5d !== null && ret5d !== undefined ? fmt(ret5d, 2) : '—'}</td>
+      <td>${resultCell}</td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  loadScanBarChart(stocks, isLive);
+  loadScanScatter();
+}
+
+async function loadScanBarChart(stocks, isLive) {
+  const tickers = stocks.map(s => s.ticker);
+  const preds   = stocks.map(s => s.predicted_return !== null ? (s.predicted_return * 100) : 0);
+  const actuals = isLive
+    ? stocks.map(s => s.confidence !== null && s.confidence !== undefined ? ((s.confidence - 0.5) / 0.5 * 100) : null)
+    : stocks.map(s => s.actual_return !== null && s.actual_return !== undefined ? (s.actual_return * 100) : null);
+  if (scanBarChart) scanBarChart.destroy();
+  const chartTitle = document.querySelector('#tab-scan .chart-card-title');
+  if (chartTitle) chartTitle.textContent = isLive ? 'Predicted Returns — Tomorrow\'s Picks' : 'Predicted vs Actual — Today\'s Picks';
+  scanBarChart = new Chart(document.getElementById('scan-bar-chart'), {
+    type: 'bar',
+    data: {
+      labels: tickers,
+      datasets: [
+        { label: 'Predicted %', data: preds, backgroundColor: 'rgba(88,166,255,.6)', borderColor: '#58a6ff', borderWidth: 1 },
+        { label: isLive ? 'Confidence Edge %' : 'Actual %', data: actuals, backgroundColor: actuals.map(v => v === null ? 'rgba(139,148,158,.3)' : v >= 0 ? 'rgba(63,185,80,.6)' : 'rgba(248,81,73,.6)'), borderColor: actuals.map(v => v === null ? '#8b949e' : v >= 0 ? '#3fb950' : '#f85149'), borderWidth: 1 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b949e', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#8b949e', font: { size: 10 } } }, y: { ticks: { color: '#8b949e', callback: v => v.toFixed(1) + '%' }, grid: { color: '#21262d' } } } }
+  });
+}
+
+/* ── Swing trades ────────────────────────────────────────────────────── */
+async function loadSwingTrades() {
+  const r = await fetch('/api/swing-trades?top_n=25');
+  const d = await r.json();
+  document.getElementById('swing-loading').style.display = 'none';
+  document.getElementById('swing-content').style.display = 'block';
+  const tbody = document.getElementById('swing-tbody');
+  tbody.innerHTML = '';
+  const candidates = d.candidates || [];
+  if (!candidates.length) {
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:32px;color:var(--muted)">No swing candidates found</td></tr>';
+    return;
+  }
+  candidates.forEach((c, i) => {
+    const tech = c.technicals || {}, sent = c.sentiment || {}, score = c.swing_score || 0;
+    const bd = c.score_breakdown || {};
+    const scoreColor = score >= 70 ? '#3fb950' : score >= 55 ? '#e3b341' : '#8b949e';
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${i + 1}</td>
+      <td class="ticker-cell">${c.ticker}</td>
+      <td><span class="setup-badge ${c.setup_type}">${c.setup}</span><div style="font-size:10px;color:var(--muted);margin-top:3px;max-width:180px;line-height:1.3">${c.setup_desc}</div></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;font-weight:700;font-family:var(--font-mono);color:${scoreColor};width:30px">${score}</span>
+          <div class="score-track" style="width:60px"><div class="score-fill" style="width:${score}%;background:${scoreColor}"></div></div>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;gap:3px;flex-wrap:wrap">
+          <span class="reason-tag trend" title="Trend">T:${bd.trend?.toFixed(0)??'—'}</span>
+          <span class="reason-tag entry" title="Entry">E:${bd.entry?.toFixed(0)??'—'}</span>
+          <span class="reason-tag sentiment" title="Sentiment">S:${bd.sentiment?.toFixed(0)??'—'}</span>
+          <span class="reason-tag volume" title="Volume">V:${bd.volume?.toFixed(0)??'—'}</span>
+        </div>
+      </td>
+      <td class="mono ${tech.rsi_14<40?'positive':tech.rsi_14>65?'negative':'neutral'}">${tech.rsi_14??'—'}</td>
+      <td class="mono ${(tech.return_5d??0)>=0?'positive':'negative'}">${tech.return_5d!==undefined?(tech.return_5d>=0?'+':'')+tech.return_5d+'%':'—'}</td>
+      <td class="mono ${(tech.return_20d??0)>=0?'positive':'negative'}">${tech.return_20d!==undefined?(tech.return_20d>=0?'+':'')+tech.return_20d+'%':'—'}</td>
+      <td class="mono ${(tech.vol_ratio??1)>1.3?'positive':'neutral'}">${tech.vol_ratio!==undefined?tech.vol_ratio+'x':'—'}</td>
+      <td class="mono">
+        <div class="conf-bar-wrap">
+          <div class="conf-bar"><div class="conf-fill" style="width:${(tech.bb_pos??50).toFixed(0)}%;background:${tech.bb_pos<35?'#3fb950':tech.bb_pos>75?'#f85149':'#58a6ff'}"></div></div>
+          <span style="font-size:10px">${tech.bb_pos?.toFixed(0)??'—'}%</span>
+        </div>
+      </td>
+      <td class="mono ${(sent.score_3d??0)>0?'positive':(sent.score_3d??0)<0?'negative':'neutral'}">${sent.score_3d!=null?(sent.score_3d>=0?'+':'')+sent.score_3d?.toFixed(3):'—'}</td>
+      <td><div class="reason-tags">${renderReasonTags(c.reason_tags)}</div></td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+/* ── Init ─────────────────────────────────────────────────────────────── */
+async function init() {
+  await loadSummary();
+  checkUpdateStatus();
+
+  // Load scan tab immediately
+  loadDailyScan();
+
+  // Auto-refresh: check for new scan data every 5 minutes
+  let _lastScanTimestamp = null;
+  setInterval(async () => {
+    try {
+      const r = await fetch('/api/update-status');
+      const s = await r.json();
+      if (s.last_timestamp && s.last_timestamp !== _lastScanTimestamp) {
+        if (_lastScanTimestamp !== null) loadDailyScan(); // new data arrived
+        _lastScanTimestamp = s.last_timestamp;
+      }
+    } catch(e) {}
+  }, 300000); // 5 minutes
+
+  // Load other tabs lazily on first click
+  const loaded = { history: false, backtest: false, swing: false, pipeline: false };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      if (tab === 'history' && !loaded.history) {
+        loaded.history = true;
+        loadHistory();
+      } else if (tab === 'backtest' && !loaded.backtest) {
+        loaded.backtest = true;
+        loadEquityCurve();
+        loadFeatureImportance();
+        loadMonthlyHeatmap();
+      } else if (tab === 'swing' && !loaded.swing) {
+        loaded.swing = true;
+        loadSwingTrades();
+      } else if (tab === 'pipeline' && !loaded.pipeline) {
+        loaded.pipeline = true;
+        loadPipeline();
+      }
+    });
+  });
+}
+
+init();
+</script>
+</body>
+</html>

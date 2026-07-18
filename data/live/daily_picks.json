@@ -1,0 +1,420 @@
+{
+  "date": "2026-04-23",
+  "scan_time": "2026-04-23T00:09:15.864841+05:30",
+  "scan_time_ist": "23 Apr 2026  00:09 IST",
+  "for_date": "2026-04-23",
+  "latest_data_date": "2026-04-22",
+  "n_candidates": 200,
+  "n_picks": 10,
+  "picks": [
+    {
+      "ticker": "UNITDSPR",
+      "ticker_raw": "UNITDSPR.NS",
+      "predicted_return": -0.000226,
+      "confidence": 0.747,
+      "direction_prob": 0.747,
+      "sentiment_score": 0.6341,
+      "headline_count": 1,
+      "rsi_14": 64.0,
+      "return_5d": 0.1121,
+      "volume_change": 0.93,
+      "price_close": 1392.8,
+      "volume": 1841125,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Very bullish news",
+          "type": "sentiment"
+        },
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "+11.2% over 5 days",
+          "type": "momentum"
+        },
+        {
+          "label": "MA5 > MA20 uptrend",
+          "type": "trend"
+        },
+        {
+          "label": "109.2% above MA20",
+          "type": "momentum"
+        }
+      ],
+      "reason_text": "Very bullish news \u00b7 Mostly bullish articles \u00b7 +11.2% over 5 days",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "GROWW",
+      "ticker_raw": "GROWW.NS",
+      "predicted_return": -0.000348,
+      "confidence": 0.7138,
+      "direction_prob": 0.7138,
+      "sentiment_score": 0.2109,
+      "headline_count": 2,
+      "rsi_14": 72.9,
+      "return_5d": 0.0991,
+      "volume_change": 2.31,
+      "price_close": 214.01,
+      "volume": 288824841,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "RSI overbought (73)",
+          "type": "warning"
+        },
+        {
+          "label": "+9.9% over 5 days",
+          "type": "momentum"
+        },
+        {
+          "label": "Volume surge 2.3x avg",
+          "type": "volume"
+        },
+        {
+          "label": "MA5 > MA20 uptrend",
+          "type": "trend"
+        }
+      ],
+      "reason_text": "Mostly bullish articles \u00b7 RSI overbought (73) \u00b7 +9.9% over 5 days",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "NESTLEIND",
+      "ticker_raw": "NESTLEIND.NS",
+      "predicted_return": -0.00079,
+      "confidence": 0.7111,
+      "direction_prob": 0.7111,
+      "sentiment_score": 0.4373,
+      "headline_count": 4,
+      "rsi_14": 76.1,
+      "return_5d": 0.1254,
+      "volume_change": 3.17,
+      "price_close": 1379.9,
+      "volume": 9586515,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Positive sentiment",
+          "type": "sentiment"
+        },
+        {
+          "label": "4 articles today",
+          "type": "news"
+        },
+        {
+          "label": "RSI overbought (76)",
+          "type": "warning"
+        },
+        {
+          "label": "+12.5% over 5 days",
+          "type": "momentum"
+        },
+        {
+          "label": "Volume surge 3.2x avg",
+          "type": "volume"
+        }
+      ],
+      "reason_text": "Positive sentiment \u00b7 4 articles today \u00b7 RSI overbought (76)",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "ADANIPOWER",
+      "ticker_raw": "ADANIPOWER.NS",
+      "predicted_return": -0.00081,
+      "confidence": 0.73,
+      "direction_prob": 0.73,
+      "sentiment_score": 0.5288,
+      "headline_count": 3,
+      "rsi_14": 88.1,
+      "return_5d": 0.1193,
+      "volume_change": 0.81,
+      "price_close": 202.98,
+      "volume": 57973716,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Positive sentiment",
+          "type": "sentiment"
+        },
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "3 articles today",
+          "type": "news"
+        },
+        {
+          "label": "RSI overbought (88)",
+          "type": "warning"
+        },
+        {
+          "label": "+11.9% over 5 days",
+          "type": "momentum"
+        }
+      ],
+      "reason_text": "Positive sentiment \u00b7 Mostly bullish articles \u00b7 3 articles today",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "TATAINVEST",
+      "ticker_raw": "TATAINVEST.NS",
+      "predicted_return": -0.000887,
+      "confidence": 0.7461,
+      "direction_prob": 0.7461,
+      "sentiment_score": 0.0987,
+      "headline_count": 1,
+      "rsi_14": 71.3,
+      "return_5d": 0.0127,
+      "volume_change": 1.36,
+      "price_close": 722.25,
+      "volume": 1760750,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "RSI overbought (71)",
+          "type": "warning"
+        },
+        {
+          "label": "Volume 1.4x avg",
+          "type": "volume"
+        },
+        {
+          "label": "MA5 > MA20 uptrend",
+          "type": "trend"
+        },
+        {
+          "label": "114.5% above MA20",
+          "type": "momentum"
+        }
+      ],
+      "reason_text": "Mostly bullish articles \u00b7 RSI overbought (71) \u00b7 Volume 1.4x avg",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "JSWSTEEL",
+      "ticker_raw": "JSWSTEEL.NS",
+      "predicted_return": -0.000892,
+      "confidence": 0.7411,
+      "direction_prob": 0.7411,
+      "sentiment_score": 0.1279,
+      "headline_count": 2,
+      "rsi_14": 67.6,
+      "return_5d": 0.0626,
+      "volume_change": 0.83,
+      "price_close": 1279.6,
+      "volume": 2108883,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "RSI overbought (68)",
+          "type": "warning"
+        },
+        {
+          "label": "+6.3% over 5 days",
+          "type": "momentum"
+        },
+        {
+          "label": "MA5 > MA20 uptrend",
+          "type": "trend"
+        },
+        {
+          "label": "108.6% above MA20",
+          "type": "momentum"
+        }
+      ],
+      "reason_text": "Mostly bullish articles \u00b7 RSI overbought (68) \u00b7 +6.3% over 5 days",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "MANKIND",
+      "ticker_raw": "MANKIND.NS",
+      "predicted_return": -0.000893,
+      "confidence": 0.7395,
+      "direction_prob": 0.7395,
+      "sentiment_score": 0.7485,
+      "headline_count": 1,
+      "rsi_14": 64.7,
+      "return_5d": 0.059,
+      "volume_change": 0.97,
+      "price_close": 2200.0,
+      "volume": 471362,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Very bullish news",
+          "type": "sentiment"
+        },
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "+5.9% over 5 days",
+          "type": "momentum"
+        },
+        {
+          "label": "MA5 > MA20 uptrend",
+          "type": "trend"
+        },
+        {
+          "label": "107.3% above MA20",
+          "type": "momentum"
+        }
+      ],
+      "reason_text": "Very bullish news \u00b7 Mostly bullish articles \u00b7 +5.9% over 5 days",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "COALINDIA",
+      "ticker_raw": "COALINDIA.NS",
+      "predicted_return": -0.000906,
+      "confidence": 0.7424,
+      "direction_prob": 0.7424,
+      "sentiment_score": 0.3281,
+      "headline_count": 1,
+      "rsi_14": 50.2,
+      "return_5d": 0.0185,
+      "volume_change": 0.58,
+      "price_close": 443.15,
+      "volume": 5336558,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Positive sentiment",
+          "type": "sentiment"
+        },
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "Market in uptrend",
+          "type": "market"
+        },
+        {
+          "label": "High confidence 74.2%",
+          "type": "model"
+        }
+      ],
+      "reason_text": "Positive sentiment \u00b7 Mostly bullish articles \u00b7 Market in uptrend",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "CANBK",
+      "ticker_raw": "CANBK.NS",
+      "predicted_return": -0.000995,
+      "confidence": 0.7415,
+      "direction_prob": 0.7415,
+      "sentiment_score": 0.5342,
+      "headline_count": 1,
+      "rsi_14": 58.6,
+      "return_5d": 0.0396,
+      "volume_change": 0.72,
+      "price_close": 144.26,
+      "volume": 14365044,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Positive sentiment",
+          "type": "sentiment"
+        },
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "+4.0% over 5 days",
+          "type": "momentum"
+        },
+        {
+          "label": "MA5 > MA20 uptrend",
+          "type": "trend"
+        },
+        {
+          "label": "106.7% above MA20",
+          "type": "momentum"
+        }
+      ],
+      "reason_text": "Positive sentiment \u00b7 Mostly bullish articles \u00b7 +4.0% over 5 days",
+      "actual_return": null,
+      "result": "PENDING"
+    },
+    {
+      "ticker": "TATACONSUM",
+      "ticker_raw": "TATACONSUM.NS",
+      "predicted_return": -0.000997,
+      "confidence": 0.742,
+      "direction_prob": 0.742,
+      "sentiment_score": 0.753,
+      "headline_count": 1,
+      "rsi_14": 68.0,
+      "return_5d": 0.0474,
+      "volume_change": 0.85,
+      "price_close": 1142.0,
+      "volume": 1072221,
+      "weight": 0.1,
+      "capital_per_stock": 10000.0,
+      "reason_tags": [
+        {
+          "label": "Very bullish news",
+          "type": "sentiment"
+        },
+        {
+          "label": "Mostly bullish articles",
+          "type": "sentiment"
+        },
+        {
+          "label": "RSI overbought (68)",
+          "type": "warning"
+        },
+        {
+          "label": "+4.7% over 5 days",
+          "type": "momentum"
+        },
+        {
+          "label": "MA5 > MA20 uptrend",
+          "type": "trend"
+        }
+      ],
+      "reason_text": "Very bullish news \u00b7 Mostly bullish articles \u00b7 RSI overbought (68)",
+      "actual_return": null,
+      "result": "PENDING"
+    }
+  ],
+  "avg_confidence": 0.7355,
+  "avg_predicted_return": -0.000774,
+  "source": "live"
+}
